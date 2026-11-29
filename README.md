@@ -1,6 +1,6 @@
 # menu-service
 
-CSMS NestJS service, port **3002**, with pure TypeScript Product Domain/Application, a PostgreSQL persistence adapter and authentication integration. Business controllers are not implemented yet. The products migration is supplied as a file only; it has not been run.
+CSMS NestJS service, port **3002**, with pure TypeScript Product Domain/Application, a PostgreSQL persistence adapter, authentication integration and all six contracted product endpoints. The products migration is supplied as a file only; it has not been run.
 
 ## Install and run
 
@@ -20,7 +20,7 @@ npm run start:prod
 curl http://localhost:3002/health
 ```
 
-Health response: `{"data":{"status":"ok","service":"menu-service"}}`. This is process liveness only, not DB readiness. Swagger UI: [localhost:3002/docs](http://localhost:3002/docs); JSON: /docs-json. Runtime Swagger contains only health. Official future business APIs remain in [the contract snapshot](docs/reference/docs/api-doc/README.md). No global /api prefix is added to health.
+Health response: `{"data":{"status":"ok","service":"menu-service"}}`. This is process liveness only, not DB readiness. Swagger UI: [localhost:3002/docs](http://localhost:3002/docs); JSON: /docs-json. Runtime Swagger describes health and the six implemented operations in the [Menu contract](docs/reference/docs/api-doc/openapi/menu.openapi.yaml), including JWT/service security, request validation and error envelopes. No global /api prefix is added to health.
 
 ## Verify
 
@@ -38,7 +38,7 @@ Tests cover Product Domain and Application behavior using fake ports, unit confi
 - `src/domain`: Product entity, ProductCategory/ProductStatus enums, product errors and IProductRepository interface; pure TypeScript.
 - `src/application`: six product use cases, plain Input/Output types, current User authorization and ID generation ports. See [Application notes](src/application/README.md) for integration boundaries.
 - `src/infrastructure`: configuration, products persistence and HTTP/stub User auth-status gateways with separate external wire DTOs.
-- `src/presentation`: health controller, global exception filter, JWT/current-account/role guards, internal caller guard and access decorators.
+- `src/presentation`: health/public/internal product controllers, validated HTTP DTOs, response mapping, nonempty PATCH pipe, global exception filter, JWT/current-account/role guards, internal caller guard and access decorators.
 - `src/app.module.ts`, `src/create-application.ts`, `src/main.ts`: Composition Root.
 - `test/unit`, `test/integration`, `test/e2e`: separate Jest projects.
 
@@ -48,11 +48,11 @@ Domain/Application must stay independent of NestJS/ORM/HTTP DTOs. No Domain Base
 
 The existing Product Domain covers FR-M03–M05 / UC-M02–M04; Application builds on it without changing its contracts. `Product.create` receives an application-supplied ID and creates an AVAILABLE product. `Product.rehydrate` validates and preserves stored identity, status and timestamps. Description and image URL default to null on creation. The name retains its supplied text and must contain 1–150 Unicode code points; sellingPrice must be an integer in 1..9007199254740991 VND. Category is DRINK, CAKE or SNACK.
 
-Information, price and availability change through `updateInfo`, `changePrice`, `enableSelling` and `disableSelling`; `isAvailable` reports availability. Invalid updates leave the product unchanged. Timestamps are copied on input/output; successful changes update updatedAt, while unchanged values are a no-op. Product errors contain stable codes and no HTTP/framework dependencies. HTTP validation (including nonempty PATCH and unknown properties) remains future Presentation work.
+Information, price and availability change through `updateInfo`, `changePrice`, `enableSelling` and `disableSelling`; `isAvailable` reports availability. Invalid updates leave the product unchanged. Timestamps are copied on input/output; successful changes update updatedAt, while unchanged values are a no-op. Product errors contain stable codes and no HTTP/framework dependencies. Presentation validates UUIDs, Unicode name length, safe integer prices, enums, strict DTO fields and nonempty information PATCH before invoking Application. Only description/imageUrl accept null; status is changed only through the status endpoint.
 
 `PostgresProductRepository` implements `IProductRepository.findById`, `findAll` and `save`, with no destructive delete. Lists use a case-insensitive literal substring search on name, combined category/status filters, and createdAt descending order (ID descending breaks timestamp ties). Search escapes backslash, percent and underscore and binds parameters. Omitted status includes both statuses; pagination defaults to page=1/limit=20 with a maximum limit of 100. Total counts matching rows before pagination. Product updates only affect current menu data; historical order/invoice snapshots belong to their owning services.
 
-`ProductOrmEntity` maps only `products`, including the category index and category/status/safe VND CHECK constraints. BIGINT values remain decimal strings in persistence. `ProductMapper` checks the exact integer with BigInt before converting to a Domain number and calls `Product.rehydrate` to retain identity, availability, nullable fields and timestamps. Timestamps are ordinary ORM columns supplied by Domain, with database `now()` defaults for inserts that omit them. The composition root registers `PRODUCT_REPOSITORY` only when DATABASE_ENABLED=true; there is no in-memory production fallback.
+`ProductOrmEntity` maps only `products`, including the category index and category/status/safe VND CHECK constraints. BIGINT values remain decimal strings in persistence. `ProductMapper` checks the exact integer with BigInt before converting to a Domain number and calls `Product.rehydrate` to retain identity, availability, nullable fields and timestamps. Timestamps are ordinary ORM columns supplied by Domain, with database `now()` defaults for inserts that omit them. The composition root binds `PRODUCT_REPOSITORY` to the existing Postgres adapter when DATABASE_ENABLED=true. With DB disabled it binds a rejecting provider: authenticated product requests return 503 DEPENDENCY_UNAVAILABLE while health/Swagger remain usable. There is no in-memory production fallback. ID generation and all six use-case factories are wired at the composition root; controllers call only Application.
 
 ## Database configuration
 
@@ -84,7 +84,7 @@ The Dockerfile uses the same pinned Node version, separate build/runtime stages 
 
 [../infrastructure/docs](../infrastructure/docs/project_structure.md) in GitHub repository [DUT-KTPM/infrastructure](https://github.com/DUT-KTPM/infrastructure) is authoritative. A complete readable snapshot is in [docs/reference](docs/reference/SOURCE.md), including all five OpenAPI files and dependencies' contracts. Its manifest records the source base commit plus per-file SHA-256 for the reviewed uncommitted changes. Update canonical documents first and refresh snapshots together; do not edit a copied contract independently. Design SQL under docs/reference is reference documentation, never an executable application migration.
 
-Current implemented scope: Product Domain, Application, persistence files/configuration and authentication integration; business controllers remain pending. No schema has been applied to a live database. Commit/push requires explicit user authorization.
+Current implemented scope: Product Domain, Application, persistence files/configuration, authentication integration and six product HTTP operations (FR-M01–M05 / UC-M01–M04). No schema has been applied to a live database. Commit/push requires explicit user authorization.
 
 ## Authentication integration
 
@@ -107,20 +107,29 @@ Production startup requires the public key, User origin/outbound token and inbou
 
 Global guards are wired through factories in AppModule and deny undeclared business access by default. JWT verification pins RS256 and validates signature, issuer, audience, UUID subject, expiry, optional nbf and numeric iat/exp. Tokens must have a positive lifetime of at most 1800 seconds, cannot be future-issued, and cannot exceed 1800 seconds of age. Role claims or client role headers are never trusted. After JWT verification, User supplies the current role/status on each request; LOCKED returns `403 ACCOUNT_LOCKED` and exact role mismatches return `403 FORBIDDEN`. Application use cases retain their own existing current-account checks; controllers pass `actor: {userId: request.user.id}`. This can make a second User lookup when invoking a use case, deliberately preserving the Application contract without caching authorization.
 
-When adding business controllers, use `@Roles('MANAGER', 'STAFF')` on GET `/api/products` and `/api/products/:id`; use `@Roles('MANAGER')` on POST `/api/products`, PATCH `/api/products/:id` and PATCH `/api/products/:id/status`. Use `@InternalServiceAuth()` only on GET `/internal/products/:id` and pass the verified `request.caller` into the internal use case. It accepts only `X-Service-Name: order` plus the correct token; names are exact and duplicate credentials are rejected. The guard compares fixed-size SHA-256 digests with `timingSafeEqual`, including when raw token lengths differ. Internal access does not use a JWT or call User. Keep internal routes off the public Gateway. `@PublicRoute()` is reserved for technical liveness; health and Swagger remain available without DB/User access.
+Public controllers declare `@Roles('MANAGER', 'STAFF')` on GET `/api/products` and `/api/products/:id`; `@Roles('MANAGER')` on POST `/api/products`, PATCH `/api/products/:id` and PATCH `/api/products/:id/status`. The global guards enforce these roles. GET `/internal/products/:id` uses `@InternalServiceAuth()` and passes only the verified `request.caller` into its use case. It accepts only `X-Service-Name: order` plus the correct token; names are exact and duplicate credentials are rejected. The guard compares fixed-size SHA-256 digests with `timingSafeEqual`, including when raw token lengths differ. Internal access does not use a JWT or call User, and returns 200 for an existing UNAVAILABLE product with only id/name/sellingPrice/status. Keep internal routes off the public Gateway. `@PublicRoute()` is reserved for technical liveness; health and Swagger remain available without DB/User access.
 
-The exception filter maps Application auth errors to `{error:{code,message,details:null}}`: 401 UNAUTHORIZED, 403 ACCOUNT_LOCKED/FORBIDDEN, 503 DEPENDENCY_UNAVAILABLE. Unexpected failures remain redacted 500 responses.
+Successful product responses are `{data}`, with paged lists `{data,meta:{page,limit,total}}`. The exception filter maps errors to `{error:{code,message,details}}`: 400 VALIDATION_ERROR, 404 PRODUCT_NOT_FOUND, 401 UNAUTHORIZED, 403 ACCOUNT_LOCKED/FORBIDDEN and 503 DEPENDENCY_UNAVAILABLE. Unexpected failures remain redacted 500 responses.
 
 ### Local stub
 
-For a DB-free local process in PowerShell, set the following environment variables before `npm run start:dev`:
+To exercise all six APIs locally with no PostgreSQL/User service, run:
+
+```sh
+npm run test:e2e -- --testPathPatterns menu-api
+npm run test:integration -- --testPathPatterns "menu-api|menu-wiring"
+```
+
+The test harness starts the actual AppModule, replaces only PRODUCT_REPOSITORY with the existing test in-memory repository, enables the configured User stub and runs real JWT/current-account/role/internal guards. It generates RSA keys and signed credentials only in process memory; no credential values are printed or saved. NODE_ENV=test prevents reading `.env`, DB is disabled, and outbound fetch is mocked. The e2e scenario creates/reads/lists/updates/disables a product, verifies the internal current price and UNAVAILABLE status, then enables it again. Integration checks cover rejected input, authorization, missing products and dependency errors. The enabled-DB wiring test replaces TypeORM initialization offline; it never connects to a database.
+
+For a local health/Swagger process in PowerShell, without reading `.env`:
 
 ```powershell
-$env:NODE_ENV = 'development'
+$env:NODE_ENV = 'test'
 $env:DATABASE_ENABLED = 'false'
 $env:USER_SERVICE_STUB = 'true'
 $env:USER_SERVICE_STUB_USERS = '[{"id":"4a76da5b-5465-41e4-8e68-6e3f20424e43","role":"MANAGER","status":"ACTIVE"}]'
 npm run start:dev
 ```
 
-This starts health/Swagger and logs the stub warning without contacting User or PostgreSQL. Business HTTP controllers are still pending, so this does not add callable product routes. Protected requests additionally need `JWT_PUBLIC_KEY` and a matching, locally signed development RS256 token with UUID sub, issuer/audience and iat/exp within 1800 seconds; stub mode never bypasses JWT verification. Add STAFF/LOCKED records to exercise other account states. `npm run test:integration` exercises this full guard pipeline using test-only routes, ephemeral in-memory keys and mocked HTTP, without needing manually issued tokens. Disable the stub by removing the opt-in or setting it to `false`.
+This starts health/Swagger and logs the stub warning without contacting User or PostgreSQL. Product endpoints remain guarded: User stub mode still requires a valid RS256 JWT and public verification key; with DB disabled authorized product operations return 503. Use the test harness above for successful product API calls with an in-memory repository. Disable the User stub by removing the opt-in or setting it to `false`. No packages were added for Presentation; validation, Swagger, crypto and test libraries already existed.

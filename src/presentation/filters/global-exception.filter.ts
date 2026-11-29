@@ -6,10 +6,40 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import {
+  AccountLockedError,
+  DependencyUnavailableError,
+  ForbiddenError,
+  UnauthorizedError,
+} from '../../application/errors/application-errors';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
+    const authStatus =
+      exception instanceof UnauthorizedError
+        ? 401
+        : exception instanceof AccountLockedError ||
+            exception instanceof ForbiddenError
+          ? 403
+          : exception instanceof DependencyUnavailableError
+            ? 503
+            : undefined;
+    if (authStatus !== undefined) {
+      const error = exception as
+        | UnauthorizedError
+        | AccountLockedError
+        | ForbiddenError
+        | DependencyUnavailableError;
+      host
+        .switchToHttp()
+        .getResponse<Response>()
+        .status(authStatus)
+        .json({
+          error: { code: error.code, message: error.message, details: null },
+        });
+      return;
+    }
     const status =
       exception instanceof HttpException
         ? exception.getStatus()
@@ -19,7 +49,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         ? 'VALIDATION_ERROR'
         : status === 404
           ? 'NOT_FOUND'
-          : 'HTTP_ERROR';
+          : status === 401
+            ? 'UNAUTHORIZED'
+            : status === 403
+              ? 'FORBIDDEN'
+              : 'HTTP_ERROR';
     let message = 'Request failed';
     let details: Record<string, unknown> | null = null;
     if (status >= 500) {

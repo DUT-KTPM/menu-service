@@ -1,4 +1,10 @@
-import { DynamicModule, Logger, Module } from '@nestjs/common';
+import {
+  DynamicModule,
+  Logger,
+  Module,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -16,9 +22,23 @@ import { StubUserAuthGateway } from './infrastructure/gateways/stub-user-auth.ga
 import { JwtAuthGuard } from './presentation/guards/jwt-auth.guard';
 import { RolesGuard } from './presentation/guards/roles.guard';
 import { InternalServiceAuthGuard } from './presentation/guards/internal-service-auth.guard';
+import type { IProductRepository } from './domain/repositories/product.repository.interface';
+import { ChangeProductStatusUseCase } from './application/use-cases/change-product-status.use-case';
+import { CreateProductUseCase } from './application/use-cases/create-product.use-case';
+import { GetInternalProductUseCase } from './application/use-cases/get-internal-product.use-case';
+import { GetProductUseCase } from './application/use-cases/get-product.use-case';
+import { ListProductsUseCase } from './application/use-cases/list-products.use-case';
+import { UpdateProductUseCase } from './application/use-cases/update-product.use-case';
+import { ProductController } from './presentation/controllers/product.controller';
+import { InternalProductController } from './presentation/controllers/internal-product.controller';
 
 export const PRODUCT_REPOSITORY = Symbol('PRODUCT_REPOSITORY');
 export const USER_AUTH_GATEWAY = Symbol('USER_AUTH_GATEWAY');
+
+// DB-disabled liveness still boots; product requests fail without storing data.
+function persistenceDisabled(): never {
+  throw new ServiceUnavailableException();
+}
 
 @Module({})
 export class AppModule {
@@ -58,7 +78,11 @@ export class AppModule {
             ]
           : []),
       ],
-      controllers: [HealthController],
+      controllers: [
+        HealthController,
+        ProductController,
+        InternalProductController,
+      ],
       exports: [
         USER_AUTH_GATEWAY,
         JwtAuthGuard,
@@ -105,7 +129,39 @@ export class AppModule {
                   ),
               },
             ]
-          : []),
+          : [
+              {
+                provide: PRODUCT_REPOSITORY,
+                useValue: {
+                  findById: persistenceDisabled,
+                  findAll: persistenceDisabled,
+                  save: persistenceDisabled,
+                } satisfies IProductRepository,
+              },
+            ]),
+        {
+          provide: CreateProductUseCase,
+          inject: [PRODUCT_REPOSITORY, USER_AUTH_GATEWAY],
+          useFactory: (products: IProductRepository, users: IUserAuthGateway) =>
+            new CreateProductUseCase(products, users, { generate: randomUUID }),
+        },
+        ...[
+          ListProductsUseCase,
+          GetProductUseCase,
+          UpdateProductUseCase,
+          ChangeProductStatusUseCase,
+        ].map((useCase) => ({
+          provide: useCase,
+          inject: [PRODUCT_REPOSITORY, USER_AUTH_GATEWAY],
+          useFactory: (products: IProductRepository, users: IUserAuthGateway) =>
+            new useCase(products, users),
+        })),
+        {
+          provide: GetInternalProductUseCase,
+          inject: [PRODUCT_REPOSITORY],
+          useFactory: (products: IProductRepository) =>
+            new GetInternalProductUseCase(products),
+        },
       ],
     };
   }

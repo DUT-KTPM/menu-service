@@ -1,0 +1,2950 @@
+{
+  "runId": "20261129080730",
+  "prefix": "[TEST] 20261129080730 ",
+  "startedAt": "2026-11-29T08:07:30.763Z",
+  "sourceCommit": "386c4e84e764aab9c6c031ec359d515465403891",
+  "nodeVersion": "v24.21.0",
+  "npmVersion": "11.19.0 (installation); see checks.json for verification commands",
+  "contractSha256": "e8c8026a7972ef9cf06960685f8031050802a400c23d538ec42981535f372519",
+  "database": {
+    "enabled": true,
+    "provider": "Neon",
+    "database": "neondb",
+    "source": ".env.test.local"
+  },
+  "userService": "configured stub; real JWT RS256 guard",
+  "cases": [
+    {
+      "id": "H01",
+      "group": "Sức khỏe",
+      "purpose": "Ứng dụng đang chạy",
+      "expected": "200; status ok và service menu-service",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "identity": "none",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:38.590Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "status": "ok",
+          "service": "menu-service"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.610Z"
+    },
+    {
+      "id": "L00",
+      "group": "Dữ liệu ban đầu",
+      "purpose": "Ghi số món trước khi tạo dữ liệu",
+      "expected": "200; meta.total là số món hiện có",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:38.614Z",
+      "status": 200,
+      "response": {
+        "data": [],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 0
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.778Z"
+    },
+    {
+      "id": "A01",
+      "group": "Bảo mật",
+      "purpose": "Thiếu JWT",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "none",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:38.780Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.789Z"
+    },
+    {
+      "id": "A02",
+      "group": "Bảo mật",
+      "purpose": "JWT hết hạn",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "expired",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:38.811Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.827Z"
+    },
+    {
+      "id": "A03",
+      "group": "Bảo mật",
+      "purpose": "JWT sai issuer",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "issuer",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:38.837Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.844Z"
+    },
+    {
+      "id": "A04",
+      "group": "Bảo mật",
+      "purpose": "JWT sai audience",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "audience",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:38.871Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.877Z"
+    },
+    {
+      "id": "A05",
+      "group": "Bảo mật",
+      "purpose": "Tài khoản bị khóa",
+      "expected": "403 ACCOUNT_LOCKED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "locked",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "ACCOUNT_LOCKED",
+      "startedAt": "2026-11-29T08:07:38.893Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "ACCOUNT_LOCKED",
+          "message": "The account is locked",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.900Z"
+    },
+    {
+      "id": "A06",
+      "group": "Bảo mật",
+      "purpose": "Tài khoản không có trong User stub",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "unknown",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:38.918Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.925Z"
+    },
+    {
+      "id": "A07",
+      "group": "Bảo mật",
+      "purpose": "STAFF không được tạo món",
+      "expected": "403 FORBIDDEN; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "staff",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "FORBIDDEN",
+      "startedAt": "2026-11-29T08:07:38.937Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The actor is not allowed to perform this operation",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:38.977Z"
+    },
+    {
+      "id": "C01",
+      "group": "Tạo món",
+      "purpose": "Tạo dữ liệu DRINK: [TEST] 20261129080730 Cà phê sữa đá",
+      "expected": "201; dữ liệu đúng, trạng thái AVAILABLE",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:07:38.979Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:38.988Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:39.284Z"
+    },
+    {
+      "id": "C02",
+      "group": "Tạo món",
+      "purpose": "Tạo dữ liệu CAKE: [TEST] 20261129080730 Bánh kem 50% ngon",
+      "expected": "201; dữ liệu đúng, trạng thái AVAILABLE",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+          "sellingPrice": 35000,
+          "category": "CAKE",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:07:39.286Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+          "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "CAKE",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:39.290Z",
+          "updatedAt": "2026-11-29T08:07:39.290Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:39.517Z"
+    },
+    {
+      "id": "C03",
+      "group": "Tạo món",
+      "purpose": "Tạo dữ liệu SNACK: [TEST] 20261129080730 Snack_đậu phộng",
+      "expected": "201; dữ liệu đúng, trạng thái AVAILABLE",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Snack_đậu phộng",
+          "sellingPrice": 35000,
+          "category": "SNACK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:07:39.519Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+          "name": "[TEST] 20261129080730 Snack_đậu phộng",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "SNACK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:39.522Z",
+          "updatedAt": "2026-11-29T08:07:39.522Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:39.740Z"
+    },
+    {
+      "id": "C04",
+      "group": "Tạo món",
+      "purpose": "Tạo dữ liệu CAKE: [TEST] 20261129080730 Bánh kem 50X ngon",
+      "expected": "201; dữ liệu đúng, trạng thái AVAILABLE",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+          "sellingPrice": 35000,
+          "category": "CAKE",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:07:39.742Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+          "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "CAKE",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:39.745Z",
+          "updatedAt": "2026-11-29T08:07:39.745Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:39.960Z"
+    },
+    {
+      "id": "C05",
+      "group": "Tạo món",
+      "purpose": "Tạo dữ liệu SNACK: [TEST] 20261129080730 SnackXđậu phộng",
+      "expected": "201; dữ liệu đúng, trạng thái AVAILABLE",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 SnackXđậu phộng",
+          "sellingPrice": 35000,
+          "category": "SNACK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:07:39.962Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+          "name": "[TEST] 20261129080730 SnackXđậu phộng",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "SNACK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:39.965Z",
+          "updatedAt": "2026-11-29T08:07:39.965Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.185Z"
+    },
+    {
+      "id": "C06",
+      "group": "Tạo món",
+      "purpose": "Tạo dữ liệu DRINK: [TEST] 20261129080730 Giá lớn chính xác",
+      "expected": "201; dữ liệu đúng, trạng thái AVAILABLE",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Giá lớn chính xác",
+          "sellingPrice": 9007199254740991,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:07:40.187Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+          "name": "[TEST] 20261129080730 Giá lớn chính xác",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 9007199254740991,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:40.189Z",
+          "updatedAt": "2026-11-29T08:07:40.189Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.501Z"
+    },
+    {
+      "id": "V01",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Thiếu trường giá",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.502Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "sellingPrice must not be greater than 9007199254740991",
+              "sellingPrice must not be less than 1",
+              "sellingPrice must be an integer number"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.508Z"
+    },
+    {
+      "id": "V02",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Giá bằng 0",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 0,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.516Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "sellingPrice must not be less than 1"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.521Z"
+    },
+    {
+      "id": "V03",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Giá thập phân",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 3.5,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.532Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "sellingPrice must be an integer number"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.537Z"
+    },
+    {
+      "id": "V04",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Danh mục không hợp lệ",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 35000,
+          "category": "FOOD",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.547Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "category must be one of the following values: DRINK, CAKE, SNACK"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.551Z"
+    },
+    {
+      "id": "V05",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Tên rỗng",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.563Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "name must contain 1 to 150 Unicode characters"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.568Z"
+    },
+    {
+      "id": "V06",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Tên dài hơn 150 ký tự",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.579Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "name must contain 1 to 150 Unicode characters"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.584Z"
+    },
+    {
+      "id": "V07",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Giá vượt số nguyên an toàn",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 9007199254740992,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.597Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "sellingPrice must not be greater than 9007199254740991"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.601Z"
+    },
+    {
+      "id": "V08",
+      "group": "Dữ liệu không hợp lệ",
+      "purpose": "Trường không được khai báo",
+      "expected": "400 VALIDATION_ERROR; không tạo món",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường",
+          "extra": true
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:40.610Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "property extra should not exist"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.616Z"
+    },
+    {
+      "id": "L01",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Nhiều món, thứ tự mới nhất trước",
+      "expected": "6 món; createdAt giảm dần, UUID giảm dần nếu cùng thời điểm",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&limit=100",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:40.627Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:40.189Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:39.965Z"
+          },
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:39.745Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:39.290Z"
+          },
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đá",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:07:38.988Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 100,
+          "total": 6
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.713Z"
+    },
+    {
+      "id": "L02",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Tìm một phần, không phân biệt hoa/thường",
+      "expected": "Chỉ đúng 1 món; không khớp món đối chứng",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5Btest%5D+20261129080730+c%C3%80+PH%C3%8A",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:40.714Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đá",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:07:38.988Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 1
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.775Z"
+    },
+    {
+      "id": "L03",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Tìm ký tự thường %",
+      "expected": "Chỉ đúng 1 món; không khớp món đối chứng",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+B%C3%A1nh+kem+50%25",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:40.777Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:39.290Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 1
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.839Z"
+    },
+    {
+      "id": "L04",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Tìm ký tự thường _",
+      "expected": "Chỉ đúng 1 món; không khớp món đối chứng",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+Snack_",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:40.841Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 1
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.905Z"
+    },
+    {
+      "id": "L05-DRINK",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Lọc danh mục DRINK",
+      "expected": "2 món đúng danh mục",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&category=DRINK",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:40.909Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:40.189Z"
+          },
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đá",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:07:38.988Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 2
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:40.976Z"
+    },
+    {
+      "id": "L05-CAKE",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Lọc danh mục CAKE",
+      "expected": "2 món đúng danh mục",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&category=CAKE",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:40.979Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:39.745Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:39.290Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 2
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.063Z"
+    },
+    {
+      "id": "L05-SNACK",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Lọc danh mục SNACK",
+      "expected": "2 món đúng danh mục",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&category=SNACK",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:41.065Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:39.965Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 2
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.156Z"
+    },
+    {
+      "id": "L06",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Phân trang trang 1",
+      "expected": "2 món đầu; total 6, page 1, limit 2",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&page=1&limit=2",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:41.159Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:40.189Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:39.965Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 2,
+          "total": 6
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.275Z"
+    },
+    {
+      "id": "L07",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Phân trang trang 2",
+      "expected": "2 món tiếp theo; không lặp trang 1",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&page=2&limit=2",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:41.277Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:39.745Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          }
+        ],
+        "meta": {
+          "page": 2,
+          "limit": 2,
+          "total": 6
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.425Z"
+    },
+    {
+      "id": "L08",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Từ chối limit lớn hơn 100",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?limit=101",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:41.427Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "limit must not be greater than 100"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.434Z"
+    },
+    {
+      "id": "D01-manager",
+      "group": "Chi tiết",
+      "purpose": "manager đọc được món đã lưu, tiếng Việt và giá số",
+      "expected": "200; tên/mô tả tiếng Việt, giá là số nguyên đúng",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:41.447Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:38.988Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.514Z"
+    },
+    {
+      "id": "D01-staff",
+      "group": "Chi tiết",
+      "purpose": "staff đọc được món đã lưu, tiếng Việt và giá số",
+      "expected": "200; tên/mô tả tiếng Việt, giá là số nguyên đúng",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "staff",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:41.516Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:38.988Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.587Z"
+    },
+    {
+      "id": "D02",
+      "group": "Chi tiết",
+      "purpose": "Món không tồn tại",
+      "expected": "404 PRODUCT_NOT_FOUND",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/04fea2f2-7cd2-4877-ad1c-897ab7d3833c",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 404,
+      "expectedCode": "PRODUCT_NOT_FOUND",
+      "startedAt": "2026-11-29T08:07:41.590Z",
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "PRODUCT_NOT_FOUND",
+          "message": "Product was not found",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.662Z"
+    },
+    {
+      "id": "D03",
+      "group": "Chi tiết",
+      "purpose": "UUID không hợp lệ",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/invalid-uuid",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:41.665Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "id must be a UUID"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:41.672Z"
+    },
+    {
+      "id": "P01",
+      "group": "Cập nhật",
+      "purpose": "Sửa tên, giá và mô tả",
+      "expected": "200; đúng dữ liệu mới; createdAt giữ nguyên, updatedAt tăng",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "sellingPrice": 42000,
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:41.692Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:41.786Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.037Z"
+    },
+    {
+      "id": "P02",
+      "group": "Cập nhật",
+      "purpose": "Body PATCH rỗng",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "body": {},
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:42.039Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Provide at least one product information or price field",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.044Z"
+    },
+    {
+      "id": "P03",
+      "group": "Cập nhật",
+      "purpose": "PATCH trường lạ",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "body": {
+          "unknown": "x"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:42.057Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "property unknown should not exist"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.062Z"
+    },
+    {
+      "id": "P04",
+      "group": "Cập nhật",
+      "purpose": "Không đổi status qua API thông tin",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "body": {
+          "status": "UNAVAILABLE"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:42.076Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "property status should not exist"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.080Z"
+    },
+    {
+      "id": "A08",
+      "group": "Bảo mật",
+      "purpose": "STAFF không được PATCH thông tin",
+      "expected": "403 FORBIDDEN",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "body": {
+          "sellingPrice": 1
+        },
+        "identity": "staff",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "FORBIDDEN",
+      "startedAt": "2026-11-29T08:07:42.095Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The actor is not allowed to perform this operation",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.099Z"
+    },
+    {
+      "id": "A09",
+      "group": "Bảo mật",
+      "purpose": "STAFF không được PATCH trạng thái",
+      "expected": "403 FORBIDDEN",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a/status",
+        "body": {
+          "status": "UNAVAILABLE"
+        },
+        "identity": "staff",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "FORBIDDEN",
+      "startedAt": "2026-11-29T08:07:42.114Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The actor is not allowed to perform this operation",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.118Z"
+    },
+    {
+      "id": "P05",
+      "group": "Cập nhật",
+      "purpose": "Đọc lại từ DB; request bị từ chối không làm thay đổi món",
+      "expected": "Dữ liệu vẫn đúng như lần sửa hợp lệ",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.130Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:41.786Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.196Z"
+    },
+    {
+      "id": "D04",
+      "group": "Dữ liệu thật",
+      "purpose": "BIGINT lớn nhất được đọc lại thành số chính xác",
+      "expected": "sellingPrice là number 9007199254740991",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.199Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+          "name": "[TEST] 20261129080730 Giá lớn chính xác",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 9007199254740991,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:40.189Z",
+          "updatedAt": "2026-11-29T08:07:40.189Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.277Z"
+    },
+    {
+      "id": "S01",
+      "group": "Trạng thái bán",
+      "purpose": "Ngừng bán",
+      "expected": "200; status UNAVAILABLE",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a/status",
+        "body": {
+          "status": "UNAVAILABLE"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.279Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "UNAVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:42.355Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.582Z"
+    },
+    {
+      "id": "L09",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Lọc món ngừng bán",
+      "expected": "Đúng 1 món UNAVAILABLE",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&status=UNAVAILABLE",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.585Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+            "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+            "sellingPrice": 42000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:07:42.355Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 1
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.647Z"
+    },
+    {
+      "id": "L10",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Lọc món đang bán",
+      "expected": "5 món AVAILABLE",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&status=AVAILABLE",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.650Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:40.189Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:39.965Z"
+          },
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:39.745Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:39.290Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 5
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.712Z"
+    },
+    {
+      "id": "L11",
+      "group": "Danh sách và tìm kiếm",
+      "purpose": "Không truyền status vẫn gồm cả hai trạng thái",
+      "expected": "6 món, có AVAILABLE và UNAVAILABLE",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.714Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:40.189Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:39.965Z"
+          },
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:39.745Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:39.290Z"
+          },
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+            "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+            "sellingPrice": 42000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:07:42.355Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 6
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.783Z"
+    },
+    {
+      "id": "I01",
+      "group": "API nội bộ",
+      "purpose": "Order đọc món UNAVAILABLE bằng token đúng",
+      "expected": "200; chỉ id/name/sellingPrice/status; giá hiện tại 42000",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.786Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "sellingPrice": 42000,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.859Z"
+    },
+    {
+      "id": "I02",
+      "group": "API nội bộ",
+      "purpose": "Thiếu xác thực nội bộ",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal-missing",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:42.861Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.865Z"
+    },
+    {
+      "id": "I03",
+      "group": "API nội bộ",
+      "purpose": "Sai token nội bộ",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal-wrong",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:07:42.876Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.880Z"
+    },
+    {
+      "id": "I04",
+      "group": "API nội bộ",
+      "purpose": "Caller khác order",
+      "expected": "403 FORBIDDEN",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal-caller",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "FORBIDDEN",
+      "startedAt": "2026-11-29T08:07:42.892Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The actor is not allowed to perform this operation",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:42.894Z"
+    },
+    {
+      "id": "S02",
+      "group": "Trạng thái bán",
+      "purpose": "Mở bán lại",
+      "expected": "200; status AVAILABLE",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a/status",
+        "body": {
+          "status": "AVAILABLE"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:42.908Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:42.968Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:43.180Z"
+    },
+    {
+      "id": "S03",
+      "group": "Trạng thái bán",
+      "purpose": "Trạng thái không hợp lệ",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a/status",
+        "body": {
+          "status": "HIDDEN"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:07:43.182Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "status must be one of the following values: AVAILABLE, UNAVAILABLE"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:43.186Z"
+    },
+    {
+      "id": "I05",
+      "group": "API nội bộ",
+      "purpose": "Order đọc món AVAILABLE",
+      "expected": "200; status AVAILABLE",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:43.198Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "sellingPrice": 42000,
+          "status": "AVAILABLE"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:43.255Z"
+    },
+    {
+      "id": "L12",
+      "group": "Dữ liệu thật",
+      "purpose": "Tổng số món sau các request không hợp lệ",
+      "expected": "Tổng ban đầu + đúng 6 món; mặc định page 1 limit 20",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:07:43.257Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:40.189Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:39.965Z"
+          },
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:39.745Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:39.522Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:39.290Z"
+          },
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+            "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+            "sellingPrice": 42000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "AVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:07:42.968Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 6
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:07:43.329Z"
+    },
+    {
+      "id": "E01",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: sức khỏe",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "identity": "none",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:18:19.708Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "status": "ok",
+          "service": "menu-service"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "01-health-200.png",
+      "finishedAt": "2026-11-29T08:18:20.600Z"
+    },
+    {
+      "id": "E02",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: thiếu JWT",
+      "expected": "401 UNAUTHORIZED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "none",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 401,
+      "expectedCode": "UNAUTHORIZED",
+      "startedAt": "2026-11-29T08:18:20.604Z",
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "An authenticated identity is required",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "02-missing-token-401.png",
+      "finishedAt": "2026-11-29T08:18:21.782Z"
+    },
+    {
+      "id": "E03",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: tài khoản khóa",
+      "expected": "403 ACCOUNT_LOCKED",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "locked",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "ACCOUNT_LOCKED",
+      "startedAt": "2026-11-29T08:18:21.786Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "ACCOUNT_LOCKED",
+          "message": "The account is locked",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "03-locked-account-403.png",
+      "finishedAt": "2026-11-29T08:18:22.304Z"
+    },
+    {
+      "id": "E04",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: STAFF tạo món bị từ chối",
+      "expected": "403 FORBIDDEN",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "staff",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 403,
+      "expectedCode": "FORBIDDEN",
+      "startedAt": "2026-11-29T08:18:22.306Z",
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The actor is not allowed to perform this operation",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "04-staff-create-forbidden-403.png",
+      "finishedAt": "2026-11-29T08:18:23.646Z"
+    },
+    {
+      "id": "E05",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: tạo món có tiếng Việt",
+      "expected": "201; response đúng schema OpenAPI",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Bằng chứng Swagger",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 201,
+      "startedAt": "2026-11-29T08:18:23.649Z",
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "6fbb1f99-595b-46db-89a7-e01267f2d9f6",
+          "name": "[TEST] 20261129080730 Bằng chứng Swagger",
+          "description": "Đậm đà, ít đường",
+          "sellingPrice": 35000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "AVAILABLE",
+          "createdAt": "2026-11-29T08:18:23.852Z",
+          "updatedAt": "2026-11-29T08:18:23.852Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "05-create-vietnamese-product-201.png",
+      "finishedAt": "2026-11-29T08:18:24.491Z"
+    },
+    {
+      "id": "E06",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: giá 0 bị từ chối",
+      "expected": "400 VALIDATION_ERROR",
+      "request": {
+        "method": "POST",
+        "path": "/api/products",
+        "body": {
+          "name": "[TEST] 20261129080730 Cà phê sữa đá",
+          "sellingPrice": 0,
+          "category": "DRINK",
+          "description": "Đậm đà, ít đường"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 400,
+      "expectedCode": "VALIDATION_ERROR",
+      "startedAt": "2026-11-29T08:18:24.494Z",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Request validation failed",
+          "details": {
+            "messages": [
+              "sellingPrice must not be less than 1"
+            ]
+          }
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "06-zero-price-validation-400.png",
+      "finishedAt": "2026-11-29T08:18:25.119Z"
+    },
+    {
+      "id": "E07",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: đọc món thật trên Neon",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:18:25.121Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "UNAVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:07:43.523Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "07-product-detail-200.png",
+      "finishedAt": "2026-11-29T08:18:26.695Z"
+    },
+    {
+      "id": "E08",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: món không tồn tại",
+      "expected": "404 PRODUCT_NOT_FOUND",
+      "request": {
+        "method": "GET",
+        "path": "/api/products/fe068211-6e19-4ea4-9ad3-448e2850377a",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 404,
+      "expectedCode": "PRODUCT_NOT_FOUND",
+      "startedAt": "2026-11-29T08:18:26.699Z",
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "PRODUCT_NOT_FOUND",
+          "message": "Product was not found",
+          "details": null
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "08-product-not-found-404.png",
+      "finishedAt": "2026-11-29T08:18:27.637Z"
+    },
+    {
+      "id": "E09",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: sửa mô tả món test",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "body": {
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá; bằng chứng Swagger"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:18:27.640Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá; bằng chứng Swagger",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "UNAVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:18:28.717Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "09-update-product-200.png",
+      "finishedAt": "2026-11-29T08:18:29.824Z"
+    },
+    {
+      "id": "E10",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: ngừng bán món test",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a/status",
+        "body": {
+          "status": "UNAVAILABLE"
+        },
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:18:29.827Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá; bằng chứng Swagger",
+          "sellingPrice": 42000,
+          "category": "DRINK",
+          "imageUrl": null,
+          "status": "UNAVAILABLE",
+          "createdAt": "2026-11-29T08:07:38.988Z",
+          "updatedAt": "2026-11-29T08:18:28.717Z"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "10-disable-product-200.png",
+      "finishedAt": "2026-11-29T08:18:32.164Z"
+    },
+    {
+      "id": "E11",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: Order đọc món đã ngừng bán",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:19:50.176Z",
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+          "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+          "sellingPrice": 42000,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "11-internal-unavailable-200.png",
+      "finishedAt": "2026-11-29T08:19:51.524Z"
+    },
+    {
+      "id": "E12",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Kiểm tra tổng món sau lượt chụp ảnh",
+      "expected": "Tổng trước bằng chứng + 1 món; không có bản ghi do request bị từ chối",
+      "request": {
+        "method": "GET",
+        "path": "/api/products",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:19:51.527Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "6fbb1f99-595b-46db-89a7-e01267f2d9f6",
+            "name": "[TEST] 20261129080730 Bằng chứng Swagger",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:18:23.852Z",
+            "updatedAt": "2026-11-29T08:19:00.163Z"
+          },
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:45.799Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:45.362Z"
+          },
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:44.951Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:44.549Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:44.069Z"
+          },
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+            "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá; bằng chứng Swagger",
+            "sellingPrice": 42000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:18:28.717Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 20,
+          "total": 7
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "finishedAt": "2026-11-29T08:19:51.602Z"
+    },
+    {
+      "id": "E13",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: danh sách món test đã ngừng bán",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&status=UNAVAILABLE&limit=100",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:22:42.992Z",
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "6fbb1f99-595b-46db-89a7-e01267f2d9f6",
+            "name": "[TEST] 20261129080730 Bằng chứng Swagger",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:18:23.852Z",
+            "updatedAt": "2026-11-29T08:19:00.163Z"
+          },
+          {
+            "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+            "name": "[TEST] 20261129080730 Giá lớn chính xác",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 9007199254740991,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:40.189Z",
+            "updatedAt": "2026-11-29T08:07:45.799Z"
+          },
+          {
+            "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+            "name": "[TEST] 20261129080730 SnackXđậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.965Z",
+            "updatedAt": "2026-11-29T08:07:45.362Z"
+          },
+          {
+            "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+            "name": "[TEST] 20261129080730 Bánh kem 50X ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.745Z",
+            "updatedAt": "2026-11-29T08:07:44.951Z"
+          },
+          {
+            "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+            "name": "[TEST] 20261129080730 Snack_đậu phộng",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "SNACK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.522Z",
+            "updatedAt": "2026-11-29T08:07:44.549Z"
+          },
+          {
+            "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+            "name": "[TEST] 20261129080730 Bánh kem 50% ngon",
+            "description": "Đậm đà, ít đường",
+            "sellingPrice": 35000,
+            "category": "CAKE",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:39.290Z",
+            "updatedAt": "2026-11-29T08:07:44.069Z"
+          },
+          {
+            "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+            "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)",
+            "description": "Tiếng Việt: ă â đ ê ô ơ ư; ít đá; bằng chứng Swagger",
+            "sellingPrice": 42000,
+            "category": "DRINK",
+            "imageUrl": null,
+            "status": "UNAVAILABLE",
+            "createdAt": "2026-11-29T08:07:38.988Z",
+            "updatedAt": "2026-11-29T08:18:28.717Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "limit": 100,
+          "total": 7
+        }
+      },
+      "contractErrors": [],
+      "result": "PASS",
+      "image": "12-products-list-200.png",
+      "finishedAt": "2026-11-29T08:22:44.999Z"
+    }
+  ],
+  "created": [
+    {
+      "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+      "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)"
+    },
+    {
+      "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+      "name": "[TEST] 20261129080730 Bánh kem 50% ngon"
+    },
+    {
+      "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+      "name": "[TEST] 20261129080730 Snack_đậu phộng"
+    },
+    {
+      "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+      "name": "[TEST] 20261129080730 Bánh kem 50X ngon"
+    },
+    {
+      "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+      "name": "[TEST] 20261129080730 SnackXđậu phộng"
+    },
+    {
+      "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+      "name": "[TEST] 20261129080730 Giá lớn chính xác"
+    },
+    {
+      "id": "6fbb1f99-595b-46db-89a7-e01267f2d9f6",
+      "name": "[TEST] 20261129080730 Bằng chứng Swagger"
+    }
+  ],
+  "cleanup": [
+    {
+      "id": "b53da9b6-0615-4d18-b20f-75ad03c8062a",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 Cà phê sữa đậm đà (đã sửa)"
+    },
+    {
+      "id": "e3605179-c721-47a4-bcd7-1b87a886919d",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 Bánh kem 50% ngon"
+    },
+    {
+      "id": "9b9c5e70-3f21-44b8-ae8f-e7a80004e6f8",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 Snack_đậu phộng"
+    },
+    {
+      "id": "d8bf67df-e7bf-4719-aa1b-83ed4fd40762",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 Bánh kem 50X ngon"
+    },
+    {
+      "id": "3a9e8b77-5b75-4660-b7f4-fd3b4295b019",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 SnackXđậu phộng"
+    },
+    {
+      "id": "c292510a-b0ab-4a19-83b0-6bb30c57ab6e",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 Giá lớn chính xác"
+    },
+    {
+      "id": "6fbb1f99-595b-46db-89a7-e01267f2d9f6",
+      "result": "PASS",
+      "status": "UNAVAILABLE",
+      "name": "[TEST] 20261129080730 Bằng chứng Swagger"
+    }
+  ],
+  "evidence": [
+    {
+      "filename": "01-health-200.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "filename": "02-missing-token-401.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/api/products"
+    },
+    {
+      "filename": "03-locked-account-403.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/api/products"
+    },
+    {
+      "filename": "04-staff-create-forbidden-403.png",
+      "source": "Swagger UI Execute",
+      "method": "POST",
+      "path": "/api/products"
+    },
+    {
+      "filename": "05-create-vietnamese-product-201.png",
+      "source": "Swagger UI Execute",
+      "method": "POST",
+      "path": "/api/products"
+    },
+    {
+      "filename": "06-zero-price-validation-400.png",
+      "source": "Swagger UI Execute",
+      "method": "POST",
+      "path": "/api/products"
+    },
+    {
+      "filename": "07-product-detail-200.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a"
+    },
+    {
+      "filename": "08-product-not-found-404.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/api/products/fe068211-6e19-4ea4-9ad3-448e2850377a"
+    },
+    {
+      "filename": "09-update-product-200.png",
+      "source": "Swagger UI Execute",
+      "method": "PATCH",
+      "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a"
+    },
+    {
+      "filename": "10-disable-product-200.png",
+      "source": "Swagger UI Execute",
+      "method": "PATCH",
+      "path": "/api/products/b53da9b6-0615-4d18-b20f-75ad03c8062a/status"
+    },
+    {
+      "filename": "11-internal-unavailable-200.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a"
+    },
+    {
+      "filename": "12-products-list-200.png",
+      "source": "Swagger UI Execute",
+      "method": "GET",
+      "path": "/api/products?search=%5BTEST%5D+20261129080730+&status=UNAVAILABLE&limit=100"
+    }
+  ],
+  "browser": "Playwright Chromium headless; credentials injected at transport, absent from UI",
+  "initialCount": 0,
+  "initialCountAt": "2026-11-29T08:07:38.776Z",
+  "finalCount": 6,
+  "runtimeSwagger": {
+    "operations": [
+      "GET /api/products",
+      "GET /api/products/{id}",
+      "GET /health",
+      "GET /internal/products/{id}",
+      "PATCH /api/products/{id}",
+      "PATCH /api/products/{id}/status",
+      "POST /api/products"
+    ],
+    "informationPatchMinProperties": 1,
+    "informationPatchAdditionalProperties": false
+  },
+  "outcome": "COMPLETED",
+  "finishedAt": "2026-11-29T08:22:47.721Z",
+  "evidenceStartedAt": "2026-11-29T08:22:37.965Z",
+  "evidenceInitialCount": 6,
+  "toolingAttempts": [
+    {
+      "id": "E01",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: sức khỏe",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "identity": "none",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:15:42.110Z",
+      "result": "TOOL_ERROR",
+      "failure": "Request or evidence capture failed; raw exception suppressed",
+      "finishedAt": "2026-11-29T08:16:07.290Z",
+      "reason": "Swagger expansion controls were not awaited; no API response received. Fixed test script only."
+    },
+    {
+      "id": "E01",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: sức khỏe",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "identity": "none",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:16:44.529Z",
+      "result": "TOOL_ERROR",
+      "failure": "Request or evidence capture failed; raw exception suppressed",
+      "finishedAt": "2026-11-29T08:17:15.170Z",
+      "reason": "Swagger received HTTP 200 but response-render locator was incompatible; fixed test script only."
+    },
+    {
+      "id": "E11",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: Order đọc món đã ngừng bán",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/internal/products/b53da9b6-0615-4d18-b20f-75ad03c8062a",
+        "identity": "internal",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:18:32.169Z",
+      "result": "TOOL_ERROR",
+      "failure": "Request or evidence capture failed; raw exception suppressed",
+      "finishedAt": "2026-11-29T08:18:58.005Z",
+      "reason": "Internal Swagger server uses Docker DNS menu-service; local browser has no Docker DNS. Local UI alias adapted; app code unchanged."
+    },
+    {
+      "id": "E13",
+      "group": "Bằng chứng Swagger",
+      "purpose": "Swagger: danh sách món test đã ngừng bán",
+      "expected": "200; response đúng schema OpenAPI",
+      "request": {
+        "method": "GET",
+        "path": "/api/products?search=%5BTEST%5D+20261129080730+&status=UNAVAILABLE&limit=100",
+        "identity": "manager",
+        "credentials": "[REDACTED]"
+      },
+      "expectedStatus": 200,
+      "startedAt": "2026-11-29T08:21:42.502Z",
+      "result": "TOOL_ERROR",
+      "failure": "Request or evidence capture failed; raw exception suppressed",
+      "finishedAt": "2026-11-29T08:22:13.030Z",
+      "reason": "Swagger enum query parameter is a select rather than an input; no API request sent. Test control selector corrected."
+    }
+  ],
+  "evidenceFinalCount": 7
+}

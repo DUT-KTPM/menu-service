@@ -1,0 +1,63 @@
+{
+  "node": "v24.21.0",
+  "npm": "11.19.0",
+  "startedAt": "2026-11-29T08:23:05.170Z",
+  "commands": [
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run format:check",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run test",
+      "exitCode": 0,
+      "result": "PASS",
+      "testSuites": "Test Suites: 16 passed, 16 total",
+      "tests": "Tests:       436 passed, 436 total"
+    }
+  ],
+  "audit": {
+    "exitCode": 1,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 20,
+      "high": 0,
+      "critical": 0,
+      "total": 20
+    },
+    "affectedPackages": [
+      "@jest/core",
+      "@jest/expect",
+      "@jest/globals",
+      "@jest/reporters",
+      "@jest/transform",
+      "@nestjs/cli",
+      "babel-jest",
+      "babel-plugin-istanbul",
+      "glob",
+      "jest",
+      "jest-circus",
+      "jest-cli",
+      "jest-config",
+      "jest-resolve-dependencies",
+      "jest-runner",
+      "jest-runtime",
+      "jest-snapshot",
+      "minimatch",
+      "test-exclude",
+      "typeorm"
+    ]
+  },
+  "finishedAt": "2026-11-29T08:23:51.907Z"
+}

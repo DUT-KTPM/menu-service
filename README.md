@@ -111,6 +111,36 @@ Public controllers declare `@Roles('MANAGER', 'STAFF')` on GET `/api/products` a
 
 Successful product responses are `{data}`, with paged lists `{data,meta:{page,limit,total}}`. The exception filter maps errors to `{error:{code,message,details}}`: 400 VALIDATION_ERROR, 404 PRODUCT_NOT_FOUND, 401 UNAUTHORIZED, 403 ACCOUNT_LOCKED/FORBIDDEN and 503 DEPENDENCY_UNAVAILABLE. Unexpected failures remain redacted 500 responses.
 
+### Temporary development JWT
+
+Generate a fresh RSA-2048 key pair and a 30-minute RS256 token for subject `4a76da5b-5465-41e4-8e68-6e3f20424e43`:
+
+```sh
+npm run dev:jwt -- --issuer csms-user-service --audience csms-api
+```
+
+Alternatively, set `JWT_ISSUER` and `JWT_AUDIENCE` in the process environment and run `npm run dev:jwt`. CLI options take precedence; both values must be nonblank. The script does not load `.env`, bootstrap NestJS or contact any DB/service. It refuses `NODE_ENV=production` before generating credentials.
+
+Output is JSON with `token`, `publicKey` (PEM with JSON-escaped newlines) and `keyDirectory`. Each run saves fresh `private.pem` / `public.pem` files under the repository's already ignored `.cache/dev-jwt-<random>/` directory. It never prints the private key or saves the token. These are local development credentials: do not share or commit the output or keys. Remove the generated directory when finished; files are temporary by purpose and are not automatically deleted at expiry.
+
+For PowerShell, capture clean JSON and configure the same terminal session without reading `.env`:
+
+```powershell
+$env:NODE_ENV = 'test'
+$env:JWT_ISSUER = 'csms-user-service'
+$env:JWT_AUDIENCE = 'csms-api'
+$jwt = npm run --silent dev:jwt | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Development JWT generation failed' }
+$env:JWT_PUBLIC_KEY = $jwt.publicKey
+$jwt.token # Paste this token into Swagger Authorize (Bearer authentication).
+$env:DATABASE_ENABLED = 'false'
+$env:USER_SERVICE_STUB = 'true'
+$env:USER_SERVICE_STUB_USERS = '[{"id":"4a76da5b-5465-41e4-8e68-6e3f20424e43","role":"MANAGER","status":"ACTIVE"}]'
+npm run start:dev
+```
+
+`ConvertFrom-Json` restores actual PEM newlines for `JWT_PUBLIC_KEY`; copy the `public.pem` contents if configuring it manually. Use the matching token/public key together and restart the local service when changing the public key. Role/status still come from the configured User stub or User auth-status, never from this JWT. With DB disabled, authorized product operations still return 503 as described below.
+
 ### Local stub
 
 To exercise all six APIs locally with no PostgreSQL/User service, run:

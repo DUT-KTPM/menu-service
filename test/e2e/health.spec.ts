@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { createApplication } from '../../src/create-application';
+import { PRODUCT_REPOSITORY } from '../../src/app.module';
 
 describe('standalone health scaffold', () => {
   let app: INestApplication;
@@ -20,6 +21,7 @@ describe('standalone health scaffold', () => {
   });
   it('answers health without a registered database connection', async () => {
     expect(() => app.get(DataSource)).toThrow();
+    expect(() => app.get(PRODUCT_REPOSITORY)).toThrow();
     const response = await request(app.getHttpServer())
       .get('/health')
       .expect(200);

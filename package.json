@@ -20,7 +20,8 @@
     "test": "jest --runInBand",
     "test:unit": "jest --selectProjects unit --runInBand",
     "test:integration": "jest --selectProjects integration --runInBand",
-    "test:e2e": "jest --selectProjects e2e --runInBand"
+    "test:e2e": "jest --selectProjects e2e --runInBand",
+    "migration:run": "node ./node_modules/typeorm/cli.js migration:run -d dist/infrastructure/persistence/migration-data-source.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

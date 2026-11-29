@@ -1,6 +1,6 @@
 # menu-service
 
-CSMS NestJS scaffold, port **3002**, with a pure TypeScript Product domain. Business APIs, repository adapters, database schema and migrations are not implemented.
+CSMS NestJS scaffold, port **3002**, with pure TypeScript Product Domain and Application layers. Business APIs, repository adapters, database schema and migrations are not implemented.
 
 ## Install and run
 
@@ -31,12 +31,12 @@ npm run format:check
 npm test
 ```
 
-Tests cover Product domain invariants and behaviors, unit configuration boundaries, integrated validation/error filtering, and the complete DB-free health application. See [test/README.md](test/README.md).
+Tests cover Product Domain and Application behavior using fake ports, unit configuration boundaries, integrated validation/error filtering, and the complete DB-free health application. See [test/README.md](test/README.md).
 
 ## Architecture
 
 - `src/domain`: Product entity, ProductCategory/ProductStatus enums, product errors and IProductRepository interface; pure TypeScript.
-- `src/application`: use-cases, dto input/output, ports (empty).
+- `src/application`: six product use cases, plain Input/Output types, current User authorization and ID generation ports. See [Application notes](src/application/README.md) for integration boundaries.
 - `src/infrastructure`: config; persistence entities/mappers/repositories/migrations and external gateways/DTOs remain empty.
 - `src/presentation`: health controller/response DTO and global exception filter; request/internal DTOs, guards/decorators remain empty.
 - `src/app.module.ts`, `src/create-application.ts`, `src/main.ts`: Composition Root.
@@ -46,7 +46,7 @@ Domain/Application must stay independent of NestJS/ORM/HTTP DTOs. No Domain Base
 
 ## Product domain (steps 1–2)
 
-The user-authorized scope extends initialization to Product domain code and unit tests only (FR-M03–M05 / UC-M02–M04). `Product.create` receives an application-supplied ID and creates an AVAILABLE product. `Product.rehydrate` validates and preserves stored identity, status and timestamps. Description and image URL default to null on creation. The name retains its supplied text and must contain 1–150 Unicode code points; sellingPrice must be an integer in 1..9007199254740991 VND. Category is DRINK, CAKE or SNACK.
+The existing Product Domain covers FR-M03–M05 / UC-M02–M04; Application builds on it without changing its contracts. `Product.create` receives an application-supplied ID and creates an AVAILABLE product. `Product.rehydrate` validates and preserves stored identity, status and timestamps. Description and image URL default to null on creation. The name retains its supplied text and must contain 1–150 Unicode code points; sellingPrice must be an integer in 1..9007199254740991 VND. Category is DRINK, CAKE or SNACK.
 
 Information, price and availability change through `updateInfo`, `changePrice`, `enableSelling` and `disableSelling`; `isAvailable` reports availability. Invalid updates leave the product unchanged. Timestamps are copied on input/output; successful changes update updatedAt, while unchanged values are a no-op. Product errors contain stable codes and no HTTP/framework dependencies. HTTP validation (including nonempty PATCH and unknown properties) remains future Presentation work.
 
@@ -71,4 +71,4 @@ The Dockerfile uses the same pinned Node version, separate build/runtime stages 
 
 [../infrastructure/docs](../infrastructure/docs/project_structure.md) in GitHub repository [DUT-KTPM/infrastructure](https://github.com/DUT-KTPM/infrastructure) is authoritative. A complete readable snapshot is in [docs/reference](docs/reference/SOURCE.md), including all five OpenAPI files and dependencies' contracts. Its manifest records the source base commit plus per-file SHA-256 for the reviewed uncommitted changes. Update canonical documents first and refresh snapshots together; do not edit a copied contract independently. Design SQL under docs/reference is reference documentation, never an executable application migration.
 
-Scope limits: Product domain only; no business API/use-case or repository adapter, actual database schema/migration, authentication implementation, recovery infrastructure or distributed framework. No automatic commit or push.
+Current implemented scope: Product Domain and Application only; no business API or repository adapter, actual database schema/migration, authentication adapter, recovery infrastructure or distributed framework. Commit/push requires explicit user authorization.

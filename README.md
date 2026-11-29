@@ -1,6 +1,6 @@
 # menu-service
 
-CSMS technical NestJS scaffold, port **3002**. No business APIs, Domain Entities, repositories, schema or migrations have been implemented.
+CSMS NestJS scaffold, port **3002**, with a pure TypeScript Product domain. Business APIs, repository adapters, database schema and migrations are not implemented.
 
 ## Install and run
 
@@ -31,11 +31,11 @@ npm run format:check
 npm test
 ```
 
-Tests cover unit configuration boundaries, integrated validation/error filtering, and the complete DB-free health application. See [test/README.md](test/README.md).
+Tests cover Product domain invariants and behaviors, unit configuration boundaries, integrated validation/error filtering, and the complete DB-free health application. See [test/README.md](test/README.md).
 
 ## Architecture
 
-- `src/domain`: entities, value objects, states, enums, repository interfaces, errors (empty in this phase).
+- `src/domain`: Product entity, ProductCategory/ProductStatus enums, product errors and IProductRepository interface; pure TypeScript.
 - `src/application`: use-cases, dto input/output, ports (empty).
 - `src/infrastructure`: config; persistence entities/mappers/repositories/migrations and external gateways/DTOs remain empty.
 - `src/presentation`: health controller/response DTO and global exception filter; request/internal DTOs, guards/decorators remain empty.
@@ -43,6 +43,14 @@ Tests cover unit configuration boundaries, integrated validation/error filtering
 - `test/unit`, `test/integration`, `test/e2e`: separate Jest projects.
 
 Domain/Application must stay independent of NestJS/ORM/HTTP DTOs. No Domain BaseEntity or shared code package. See [AGENTS.md](AGENTS.md).
+
+## Product domain (steps 1–2)
+
+The user-authorized scope extends initialization to Product domain code and unit tests only (FR-M03–M05 / UC-M02–M04). `Product.create` receives an application-supplied ID and creates an AVAILABLE product. `Product.rehydrate` validates and preserves stored identity, status and timestamps. Description and image URL default to null on creation. The name retains its supplied text and must contain 1–150 Unicode code points; sellingPrice must be an integer in 1..9007199254740991 VND. Category is DRINK, CAKE or SNACK.
+
+Information, price and availability change through `updateInfo`, `changePrice`, `enableSelling` and `disableSelling`; `isAvailable` reports availability. Invalid updates leave the product unchanged. Timestamps are copied on input/output; successful changes update updatedAt, while unchanged values are a no-op. Product errors contain stable codes and no HTTP/framework dependencies. HTTP validation (including nonempty PATCH and unknown properties) remains future Presentation work.
+
+`IProductRepository` defines findById, findAll and save, with no destructive delete or implementation. The agreed future list behavior is a case-insensitive substring search on name, category/status filters, and createdAt descending order. Omitted status includes both statuses; pagination defaults to page=1/limit=20 with a maximum limit of 100. The interface documents this behavior; query execution and adapter tests belong to a later step. Product updates only affect current menu data; historical order/invoice snapshots belong to their owning services.
 
 ## Database configuration
 
@@ -63,4 +71,4 @@ The Dockerfile uses the same pinned Node version, separate build/runtime stages 
 
 [../infrastructure/docs](../infrastructure/docs/project_structure.md) in GitHub repository [DUT-KTPM/infrastructure](https://github.com/DUT-KTPM/infrastructure) is authoritative. A complete readable snapshot is in [docs/reference](docs/reference/SOURCE.md), including all five OpenAPI files and dependencies' contracts. Its manifest records the source base commit plus per-file SHA-256 for the reviewed uncommitted changes. Update canonical documents first and refresh snapshots together; do not edit a copied contract independently. Design SQL under docs/reference is reference documentation, never an executable application migration.
 
-Scope limits: no business logic, actual database schema/migration, authentication implementation, recovery infrastructure or distributed framework. No automatic commit or push.
+Scope limits: Product domain only; no business API/use-case or repository adapter, actual database schema/migration, authentication implementation, recovery infrastructure or distributed framework. No automatic commit or push.

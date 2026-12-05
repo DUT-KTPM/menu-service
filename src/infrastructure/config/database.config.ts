@@ -1,4 +1,6 @@
 import type { DataSourceOptions } from 'typeorm';
+import { ProductOrmEntity } from '../persistence/entities/product.orm-entity';
+import { CreateProducts1795906800000 } from '../persistence/migrations/1795906800000-create-products';
 import { validateDatabaseUrl } from './environment';
 
 type PostgresOptions = Extract<DataSourceOptions, { type: 'postgres' }>;
@@ -16,8 +18,8 @@ export function createDatabaseOptions(
     ssl: { rejectUnauthorized: true },
     synchronize: false,
     migrationsRun: false,
-    entities: [],
-    migrations: [],
+    entities: [ProductOrmEntity],
+    migrations: [CreateProducts1795906800000],
     logging: false,
   };
 }

@@ -19,13 +19,33 @@ export function configureApplication(app: INestApplication): void {
   );
   app.useGlobalFilters(new GlobalExceptionFilter());
   const settings = new DocumentBuilder()
-    .setTitle(SERVICE_NAME + ' initialization')
+    .setTitle(SERVICE_NAME)
     .setDescription(
-      'Health scaffold only. Official business contracts: docs/reference/docs/api-doc/.',
+      'CSMS Menu API. Internal endpoints are service-to-service only and must not be exposed by the public gateway.',
     )
-    .setVersion('0.1.0')
+    .setVersion('1.0.0')
+    .addBearerAuth(
+      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      'bearerAuth',
+    )
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: 'X-Service-Name' },
+      'serviceName',
+    )
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: 'X-Service-Token' },
+      'serviceToken',
+    )
     .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, settings));
+  const document = SwaggerModule.createDocument(app, settings);
+  // Swagger's class decorators do not expose object-level closure/minProperties.
+  // Close the declared DTO models; ErrorDto.details retains its free-form object.
+  for (const schema of Object.values(document.components?.schemas ?? {})) {
+    if ('properties' in schema) schema.additionalProperties = false;
+  }
+  const patch = document.components?.schemas?.UpdateProductRequestDto;
+  if (patch && 'properties' in patch) patch.minProperties = 1;
+  SwaggerModule.setup('docs', app, document);
 }
 
 export async function createApplication(): Promise<INestApplication> {

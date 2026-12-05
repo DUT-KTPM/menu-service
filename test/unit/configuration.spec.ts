@@ -3,6 +3,8 @@ import {
   createDatabaseOptions,
   createMigrationOptions,
 } from '../../src/infrastructure/config/database.config';
+import { ProductOrmEntity } from '../../src/infrastructure/persistence/entities/product.orm-entity';
+import { CreateProducts1795906800000 } from '../../src/infrastructure/persistence/migrations/1795906800000-create-products';
 
 describe('configuration boundaries', () => {
   it('defaults to DB-free health without connection credentials', () => {
@@ -48,8 +50,8 @@ describe('configuration boundaries', () => {
       ssl: { rejectUnauthorized: true },
       synchronize: false,
       migrationsRun: false,
-      entities: [],
-      migrations: [],
+      entities: [ProductOrmEntity],
+      migrations: [CreateProducts1795906800000],
     });
     expect(options.url).not.toContain('sslmode');
     expect(() =>
